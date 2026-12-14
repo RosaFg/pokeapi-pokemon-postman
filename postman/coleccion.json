@@ -1,0 +1,380 @@
+{
+  "info": {
+    "name": "PokéAPI - Pokémon",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "Lista y paginación",
+      "item": [
+        {
+          "name": "Primera página",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Responde 200 con JSON', () => {",
+                  "    pm.response.to.have.status(200);",
+                  "    pm.expect(pm.response.headers.get('Content-Type')).to.include('application/json');",
+                  "});",
+                  "const body = pm.response.json();",
+                  "pm.test('Trae 20 Pokémon', () => {",
+                  "    pm.expect(body.results).to.have.lengthOf(20);",
+                  "    pm.expect(body.results[0].name).to.eql('bulbasaur');",
+                  "});",
+                  "pm.test('Solo tiene página siguiente', () => {",
+                  "    pm.expect(body.previous).to.be.null;",
+                  "    pm.expect(body.next).to.include('offset=20');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/pokemon?limit=20&offset=0",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "pokemon"
+              ],
+              "query": [
+                {
+                  "key": "limit",
+                  "value": "20"
+                },
+                {
+                  "key": "offset",
+                  "value": "0"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Segunda página",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Responde 200 con JSON', () => {",
+                  "    pm.response.to.have.status(200);",
+                  "    pm.expect(pm.response.headers.get('Content-Type')).to.include('application/json');",
+                  "});",
+                  "const body = pm.response.json();",
+                  "pm.test('Continúa desde el Pokémon 21', () => {",
+                  "    pm.expect(body.results[0].name).to.eql('spearow');",
+                  "});",
+                  "pm.test('Tiene página anterior', () => {",
+                  "    pm.expect(body.previous).to.include('offset=0');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/pokemon?limit=20&offset=20",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "pokemon"
+              ],
+              "query": [
+                {
+                  "key": "limit",
+                  "value": "20"
+                },
+                {
+                  "key": "offset",
+                  "value": "20"
+                }
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Detalle",
+      "item": [
+        {
+          "name": "Buscar por nombre",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Responde 200 con JSON', () => {",
+                  "    pm.response.to.have.status(200);",
+                  "    pm.expect(pm.response.headers.get('Content-Type')).to.include('application/json');",
+                  "});",
+                  "const body = pm.response.json();",
+                  "pm.test('Es Pikachu, de tipo eléctrico', () => {",
+                  "    pm.expect(body.id).to.eql(25);",
+                  "    pm.expect(body.types.map(x => x.type.name)).to.eql(['electric']);",
+                  "});",
+                  "pm.test('Tiene las 6 estadísticas base', () => {",
+                  "    pm.expect(body.stats.map(s => s.stat.name)).to.have.members(['hp', 'attack', 'defense', 'special-attack', 'special-defense', 'speed']);",
+                  "});",
+                  "pm.test('Cumple la estructura esperada', () => {",
+                  "    pm.response.to.have.jsonSchema({",
+                  "        type: 'object',",
+                  "        required: ['id', 'name', 'height', 'weight', 'types', 'stats', 'abilities', 'sprites'],",
+                  "        properties: {",
+                  "            id: { type: 'integer' },",
+                  "            name: { type: 'string' },",
+                  "            height: { type: 'integer' },",
+                  "            weight: { type: 'integer' },",
+                  "            types: { type: 'array', minItems: 1 },",
+                  "            stats: { type: 'array' },",
+                  "            abilities: { type: 'array' },",
+                  "            sprites: { type: 'object' }",
+                  "        }",
+                  "    });",
+                  "});",
+                  "pm.collectionVariables.set('speciesUrl', body.species.url);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/pokemon/pikachu",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "pokemon",
+                "pikachu"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Buscar por número",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Responde 200 con JSON', () => {",
+                  "    pm.response.to.have.status(200);",
+                  "    pm.expect(pm.response.headers.get('Content-Type')).to.include('application/json');",
+                  "});",
+                  "const body = pm.response.json();",
+                  "pm.test('Devuelve el mismo Pokémon', () => {",
+                  "    pm.expect(body.name).to.eql('pikachu');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/pokemon/25",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "pokemon",
+                "25"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Pokémon inexistente",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Responde 404', () => {",
+                  "    pm.response.to.have.status(404);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/pokemon/no-existe",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "pokemon",
+                "no-existe"
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Especie y evolución",
+      "item": [
+        {
+          "name": "Especie de Pikachu",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Responde 200 con JSON', () => {",
+                  "    pm.response.to.have.status(200);",
+                  "    pm.expect(pm.response.headers.get('Content-Type')).to.include('application/json');",
+                  "});",
+                  "const body = pm.response.json();",
+                  "pm.test('Es de la primera generación y no es legendaria', () => {",
+                  "    pm.expect(body.generation.name).to.eql('generation-i');",
+                  "    pm.expect(body.is_legendary).to.be.false;",
+                  "});",
+                  "pm.test('Evoluciona de Pichu', () => {",
+                  "    pm.expect(body.evolves_from_species.name).to.eql('pichu');",
+                  "});",
+                  "pm.collectionVariables.set('evolutionUrl', body.evolution_chain.url);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{speciesUrl}}",
+              "host": [
+                "{{speciesUrl}}"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Cadena evolutiva",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Responde 200 con JSON', () => {",
+                  "    pm.response.to.have.status(200);",
+                  "    pm.expect(pm.response.headers.get('Content-Type')).to.include('application/json');",
+                  "});",
+                  "const body = pm.response.json();",
+                  "pm.test('Es Pichu, Pikachu y Raichu', () => {",
+                  "    const pikachu = body.chain.evolves_to[0];",
+                  "    pm.expect(body.chain.species.name).to.eql('pichu');",
+                  "    pm.expect(pikachu.species.name).to.eql('pikachu');",
+                  "    pm.expect(pikachu.evolves_to.map(e => e.species.name)).to.include('raichu');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{evolutionUrl}}",
+              "host": [
+                "{{evolutionUrl}}"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Especie legendaria",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Responde 200 con JSON', () => {",
+                  "    pm.response.to.have.status(200);",
+                  "    pm.expect(pm.response.headers.get('Content-Type')).to.include('application/json');",
+                  "});",
+                  "const body = pm.response.json();",
+                  "pm.test('Mewtwo es legendario', () => {",
+                  "    pm.expect(body.is_legendary).to.be.true;",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/pokemon-species/mewtwo",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "pokemon-species",
+                "mewtwo"
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    }
+  ],
+  "event": [
+    {
+      "listen": "test",
+      "script": {
+        "type": "text/javascript",
+        "exec": [
+          "pm.test('Responde en menos de 5 segundos', () => {",
+          "    pm.expect(pm.response.responseTime).to.be.below(5000);",
+          "});"
+        ]
+      }
+    }
+  ],
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "https://pokeapi.co/api/v2"
+    },
+    {
+      "key": "speciesUrl",
+      "value": ""
+    },
+    {
+      "key": "evolutionUrl",
+      "value": ""
+    }
+  ]
+}
